@@ -241,6 +241,59 @@ void main() {
       expect(loaded.spiritStones, original.spiritStones);
       expect(loaded.logs.length, original.logs.length);
       expect(loaded.inventory.length, original.inventory.length);
+      expect(loaded.sandboxMode, isFalse);
+    });
+  });
+
+  group('Sandbox / Cheat Menu', () {
+    test('toggleSandboxMode prevents breakthrough and alchemy backlash', () {
+      final engine = GameEngine(rng: _FixedRandom(0.99));
+      var state = engine
+          .newGame(name: 'Tester', origin: OriginBackground.herbGatherer)
+          .copyWith(realmIndex: 3, cultivationQi: 400);
+
+      state = engine.toggleSandboxMode(state);
+      expect(state.sandboxMode, isTrue);
+
+      final bt = engine.attemptBreakthrough(state);
+      expect(bt.success, isTrue);
+      expect(bt.state.realmIndex, 4);
+
+      final beforePills = bt.state.pillsRefined;
+      final afterAlch = engine.refinePill(
+        bt.state,
+        'recipe_qi_gathering',
+        flameMode: FlameMode.fierce,
+      );
+      expect(afterAlch.pillsRefined, greaterThan(beforePills));
+      expect(afterAlch.qi, afterAlch.maxQi);
+    });
+
+    test('sandbox actions grant stones, harmonize meridians, unlock techniques, and win battles', () {
+      final engine = GameEngine(rng: Random(7));
+      var state = engine.newGame(
+        name: 'Sovereign',
+        origin: OriginBackground.swordDisciple,
+      );
+      final initialStones = state.spiritStones;
+
+      state = engine.sandboxAddStones(state, 500);
+      expect(state.spiritStones, initialStones + 500);
+
+      state = engine.sandboxHarmonizeMeridians(state);
+      expect(state.harmonizedMeridianCount, 8);
+
+      state = engine.sandboxUnlockAllTechniques(state);
+      expect(state.learnedTechniqueIds.length, 10);
+
+      state = engine.sandboxInstantBreakthrough(state);
+      expect(state.realmIndex, 1);
+
+      state = engine.seekBattle(state);
+      expect(state.activeCombat, isNotNull);
+      state = engine.sandboxWinBattle(state);
+      expect(state.activeCombat, isNull);
+      expect(state.battlesWon, 1);
     });
   });
 }

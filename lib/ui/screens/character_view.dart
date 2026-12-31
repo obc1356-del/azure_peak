@@ -18,12 +18,14 @@ class CharacterView extends StatelessWidget {
     required this.onToggleEquipTechnique,
     required this.onSellItem,
     required this.onReturnTitle,
+    this.onOpenSandbox,
   });
 
   final GameState state;
   final ValueChanged<String> onToggleEquipTechnique;
   final void Function(String itemId, PillGrade? grade) onSellItem;
   final VoidCallback onReturnTitle;
+  final VoidCallback? onOpenSandbox;
 
   @override
   Widget build(BuildContext context) {
@@ -154,13 +156,35 @@ class CharacterView extends StatelessWidget {
           ),
 
           const SizedBox(height: 14),
-          Align(
-            alignment: Alignment.centerRight,
-            child: OutlinedButton.icon(
-              onPressed: onReturnTitle,
-              icon: const Icon(Icons.logout_outlined, size: 17),
-              label: const Text('Title Screen'),
-            ),
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              if (onOpenSandbox != null)
+                OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: state.sandboxMode
+                        ? AppColors.gold
+                        : AppColors.textSecondary,
+                    side: BorderSide(
+                      color: state.sandboxMode
+                          ? AppColors.gold.withValues(alpha: 0.65)
+                          : AppColors.border,
+                    ),
+                  ),
+                  onPressed: onOpenSandbox,
+                  icon: const Icon(Icons.tune_rounded, size: 17),
+                  label: Text(
+                    state.sandboxMode ? 'Sandbox (ON)' : 'Sandbox / Cheats',
+                  ),
+                ),
+              OutlinedButton.icon(
+                onPressed: onReturnTitle,
+                icon: const Icon(Icons.logout_outlined, size: 17),
+                label: const Text('Title Screen'),
+              ),
+            ],
           ),
         ],
       ),

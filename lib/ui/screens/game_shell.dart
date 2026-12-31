@@ -13,6 +13,7 @@ import '../widgets/breakthrough_dialog.dart';
 import '../widgets/combat_arena.dart';
 import '../widgets/hud_header.dart';
 import '../widgets/log_panel.dart';
+import '../widgets/sandbox_dialog.dart';
 import '../widgets/save_load_sheet.dart';
 import 'character_view.dart';
 import 'cultivate_view.dart';
@@ -135,6 +136,39 @@ class _AzurePeakAppState extends State<AzurePeakApp> {
           );
           _apply(outcome.state, forceAutosave: true);
           return outcome;
+        },
+      ),
+    );
+  }
+
+  Future<void> _openSandboxDialog() async {
+    if (_state == null) return;
+    await showDialog<void>(
+      context: context,
+      builder: (_) => StatefulBuilder(
+        builder: (ctx, setDialogState) {
+          final current = _state!;
+          void run(GameState Function(GameState s) action) {
+            final updated = action(current);
+            _apply(updated, forceAutosave: true);
+            setDialogState(() {});
+          }
+
+          return SandboxDialog(
+            state: current,
+            onToggleSandbox: () => run(_engine.toggleSandboxMode),
+            onAddStones: (n) => run((s) => _engine.sandboxAddStones(s, n)),
+            onRestoreVitals: () => run(_engine.sandboxRestoreVitals),
+            onFillCultivation: () => run(_engine.sandboxFillCultivation),
+            onPurgeDebuffs: () => run(_engine.sandboxPurgeDebuffs),
+            onInstantBreakthrough: () => run(_engine.sandboxInstantBreakthrough),
+            onSetRealm: (idx) =>
+                run((s) => _engine.sandboxSetRealmStage(s, idx)),
+            onHarmonizeMeridians: () => run(_engine.sandboxHarmonizeMeridians),
+            onGrantItems: () => run(_engine.sandboxGrantAllItems),
+            onUnlockTechniques: () => run(_engine.sandboxUnlockAllTechniques),
+            onWinBattle: () => run(_engine.sandboxWinBattle),
+          );
         },
       ),
     );
@@ -499,6 +533,7 @@ class _AzurePeakAppState extends State<AzurePeakApp> {
         onUsePill: (id, grade) =>
             _apply(_engine.useCombatPill(state, id, preferredGrade: grade)),
         onFlee: () => _apply(_engine.attemptFlee(state)),
+        onSandboxWin: () => _apply(_engine.sandboxWinBattle(state)),
       );
     }
 
@@ -550,6 +585,7 @@ class _AzurePeakAppState extends State<AzurePeakApp> {
           onSellItem: (id, grade) =>
               _apply(_engine.sellItem(state, id, grade: grade)),
           onReturnTitle: () => setState(() => _state = null),
+          onOpenSandbox: _openSandboxDialog,
         ),
       _GameTab.log => LogPanel(entries: state.logs),
       _GameTab.saves => SaveLoadView(

@@ -22,6 +22,7 @@ class CombatArena extends StatelessWidget {
     required this.onDefend,
     required this.onUsePill,
     required this.onFlee,
+    this.onSandboxWin,
   });
 
   final GameState state;
@@ -31,6 +32,7 @@ class CombatArena extends StatelessWidget {
   final VoidCallback onDefend;
   final void Function(String itemId, PillGrade? grade) onUsePill;
   final VoidCallback onFlee;
+  final VoidCallback? onSandboxWin;
 
   @override
   Widget build(BuildContext context) {
@@ -310,6 +312,18 @@ class CombatArena extends StatelessWidget {
                 icon: const Icon(Icons.directions_run, size: 18),
                 label: const Text('Withdraw'),
               ),
+              if (state.sandboxMode && onSandboxWin != null)
+                OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.gold,
+                    side: BorderSide(
+                      color: AppColors.gold.withValues(alpha: 0.65),
+                    ),
+                  ),
+                  onPressed: onSandboxWin,
+                  icon: const Icon(Icons.emoji_events_outlined, size: 17),
+                  label: const Text('Win (Sandbox)'),
+                ),
             ],
           ),
 

@@ -95,6 +95,7 @@ class GameState {
     required this.ending,
     required this.rngSeed,
     required this.lastSavedIso,
+    this.sandboxMode = false,
   });
 
   static const int currentSchemaVersion = 1;
@@ -150,6 +151,7 @@ class GameState {
   final GameEnding ending;
   final int rngSeed;
   final String lastSavedIso;
+  final bool sandboxMode;
 
   RealmStage get realmStage =>
       RealmsData.all[realmIndex.clamp(0, RealmsData.all.length - 1)];
@@ -343,6 +345,7 @@ class GameState {
     GameEnding? ending,
     int? rngSeed,
     String? lastSavedIso,
+    bool? sandboxMode,
   }) {
     final nextRealm = realmIndex ?? this.realmIndex;
     final nextMeridians = meridians ?? this.meridians;
@@ -387,6 +390,7 @@ class GameState {
       ending: ending ?? this.ending,
       rngSeed: rngSeed ?? this.rngSeed,
       lastSavedIso: lastSavedIso ?? this.lastSavedIso,
+      sandboxMode: sandboxMode ?? this.sandboxMode,
     );
     return GameState(
       schemaVersion: draft.schemaVersion,
@@ -426,6 +430,7 @@ class GameState {
       ending: draft.ending,
       rngSeed: draft.rngSeed,
       lastSavedIso: draft.lastSavedIso,
+      sandboxMode: draft.sandboxMode,
     );
   }
 
@@ -488,6 +493,7 @@ class GameState {
         'ending': ending.name,
         'rngSeed': rngSeed,
         'lastSavedIso': lastSavedIso,
+        'sandboxMode': sandboxMode,
       };
 
   factory GameState.fromJson(Map<String, dynamic> json) {
@@ -557,6 +563,7 @@ class GameState {
       ending: GameEnding.fromName(json['ending'] as String?),
       rngSeed: (json['rngSeed'] as num?)?.toInt() ?? 42069,
       lastSavedIso: json['lastSavedIso'] as String? ?? '',
+      sandboxMode: json['sandboxMode'] as bool? ?? false,
     );
   }
 }

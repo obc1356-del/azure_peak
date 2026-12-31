@@ -140,12 +140,15 @@ class AlchemySystem {
     );
 
     var updated = CultivationSystem.advanceDays(
-      state.copyWith(inventory: inv, qi: state.qi - recipe.qiCost),
+      state.copyWith(
+        inventory: inv,
+        qi: state.sandboxMode ? state.maxQi : state.qi - recipe.qiCost,
+      ),
       2,
     );
 
-    final roll = rng.nextDouble();
-    if (roll <= odds.successChance) {
+    final roll = state.sandboxMode ? 0.0 : rng.nextDouble();
+    if (state.sandboxMode || roll <= odds.successChance) {
       final gradeRoll = rng.nextDouble();
       final PillGrade grade;
       if (gradeRoll <= odds.supremeChance) {
@@ -186,7 +189,7 @@ class AlchemySystem {
     }
 
     // Failure -> partial XP + backlash check
-    final backlash = rng.nextDouble() <= odds.backlashRisk;
+    final backlash = !state.sandboxMode && rng.nextDouble() <= odds.backlashRisk;
     final xpGain = (recipe.alchemyXp * 0.35).round();
     if (backlash) {
       final hpLoss = math.max(8, (updated.maxHp * 0.12).round());

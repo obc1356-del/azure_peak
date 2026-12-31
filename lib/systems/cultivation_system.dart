@@ -252,8 +252,8 @@ class CultivationSystem {
       pillId: usedGrade != null ? pillId : null,
       pillGrade: usedGrade,
     );
-    final roll = rng.nextDouble();
-    final success = roll <= odds.finalChance;
+    final roll = state.sandboxMode ? 0.0 : rng.nextDouble();
+    final success = state.sandboxMode || roll <= odds.finalChance;
 
     working = advanceDays(working, odds.isMajor ? 15 : 5);
     working = working.copyWith(

@@ -12,6 +12,7 @@ import 'alchemy_system.dart';
 import 'combat_system.dart';
 import 'cultivation_system.dart';
 import 'meridian_system.dart';
+import 'sandbox_system.dart';
 import 'world_system.dart';
 
 class GameEngine {
@@ -219,4 +220,39 @@ class GameEngine {
 
   GameState attemptFlee(GameState state) =>
       CombatSystem.attemptFlee(state, _rng);
+
+  // ---- Optional Sandbox / Cheat Menu ----
+
+  GameState toggleSandboxMode(GameState state) =>
+      SandboxSystem.toggleSandboxMode(state);
+
+  GameState sandboxAddStones(GameState state, int amount) =>
+      SandboxSystem.addSpiritStones(state, amount);
+
+  GameState sandboxRestoreVitals(GameState state) =>
+      SandboxSystem.restoreVitals(state);
+
+  GameState sandboxFillCultivation(GameState state) =>
+      SandboxSystem.fillCultivationQi(state);
+
+  GameState sandboxPurgeDebuffs(GameState state) =>
+      SandboxSystem.purgeDebuffs(state);
+
+  GameState sandboxInstantBreakthrough(GameState state) =>
+      SandboxSystem.instantBreakthrough(state);
+
+  GameState sandboxSetRealmStage(GameState state, int realmIndex) =>
+      SandboxSystem.setRealmStage(state, realmIndex);
+
+  GameState sandboxHarmonizeMeridians(GameState state) =>
+      SandboxSystem.harmonizeAllMeridians(state);
+
+  GameState sandboxGrantAllItems(GameState state, {int amount = 5}) =>
+      SandboxSystem.grantAllItems(state, amount: amount);
+
+  GameState sandboxUnlockAllTechniques(GameState state) =>
+      SandboxSystem.unlockAllTechniques(state);
+
+  GameState sandboxWinBattle(GameState state) =>
+      SandboxSystem.winCurrentBattle(state);
 }
